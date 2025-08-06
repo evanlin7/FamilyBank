@@ -1,0 +1,368 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		173680AD5F2DA5B23617D6AC /* FamilyMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F44E5DDDC98C5456E0CEA96 /* FamilyMember.swift */; };
+		47B31FBB106B19E167D3CE32 /* TransactionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C14E37D5EB015B095C448803 /* TransactionsView.swift */; };
+		5F012F091F648B70F7C4FA06 /* AccountsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC9186592F35345743B9E10 /* AccountsView.swift */; };
+		6AC366006D10618FB9B14871 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47D6AEF615325BB481650842 /* Account.swift */; };
+		7F0471A2DFFC1CBD39B0EEB3 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E829E6A78A7D8B5857B990 /* DashboardView.swift */; };
+		819EFBBD9D79A13181A62E1C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B6DCA8BEB2A6D749E6FA7F /* ContentView.swift */; };
+		962035F9BCAD0E5C31B17C99 /* FamilyBankManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF3DB36A918288C5028D2FE4 /* FamilyBankManager.swift */; };
+		995E9B3BDCF7BA6630387139 /* FamilyBankApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661B49789FF2F09C7734E8EA /* FamilyBankApp.swift */; };
+		A87D86F1947C37D907A1C028 /* Transaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F433FFEB0F794519E8DD5D4 /* Transaction.swift */; };
+		BC1C44B211732B80A7F7DCC9 /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8449FCFAD4C487DC82BF4D5 /* TasksView.swift */; };
+		C52E99C3489E9FFC65A5BBD5 /* TaskTemplatesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5EE850F8AE85AF63B3134D0 /* TaskTemplatesView.swift */; };
+		CF015ADADBF9819AFBF0FA15 /* TaskTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A287BE3DEB324C5FA72F798 /* TaskTemplate.swift */; };
+		D1F05F5117EC85D67C54183C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0F44BA83226D7A0EF32870 /* SettingsView.swift */; };
+		E2860CED2CCC8D4E85666835 /* Task.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600F09E27CE3F868A34FC65C /* Task.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1E0F44BA83226D7A0EF32870 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		24B6DCA8BEB2A6D749E6FA7F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		47D6AEF615325BB481650842 /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
+		4F44E5DDDC98C5456E0CEA96 /* FamilyMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyMember.swift; sourceTree = "<group>"; };
+		5E2AD44321A74424699F415D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		600F09E27CE3F868A34FC65C /* Task.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Task.swift; sourceTree = "<group>"; };
+		661B49789FF2F09C7734E8EA /* FamilyBankApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyBankApp.swift; sourceTree = "<group>"; };
+		7F433FFEB0F794519E8DD5D4 /* Transaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transaction.swift; sourceTree = "<group>"; };
+		8A287BE3DEB324C5FA72F798 /* TaskTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskTemplate.swift; sourceTree = "<group>"; };
+		9DC9186592F35345743B9E10 /* AccountsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsView.swift; sourceTree = "<group>"; };
+		A5EE850F8AE85AF63B3134D0 /* TaskTemplatesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskTemplatesView.swift; sourceTree = "<group>"; };
+		AF3DB36A918288C5028D2FE4 /* FamilyBankManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyBankManager.swift; sourceTree = "<group>"; };
+		B8449FCFAD4C487DC82BF4D5 /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
+		C14E37D5EB015B095C448803 /* TransactionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsView.swift; sourceTree = "<group>"; };
+		D8E829E6A78A7D8B5857B990 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		E7FEF9E5FC810215DD8EB521 /* FamilyBank.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FamilyBank.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		07C7785703B139DBA50E453C = {
+			isa = PBXGroup;
+			children = (
+				92B8DDFAFF617CFB59B4B8DD /* Sources */,
+				A52F54386F4C2DA095028E96 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5C9817AD1B8D40A150726309 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				AF3DB36A918288C5028D2FE4 /* FamilyBankManager.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		92B8DDFAFF617CFB59B4B8DD /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				661B49789FF2F09C7734E8EA /* FamilyBankApp.swift */,
+				5E2AD44321A74424699F415D /* Info.plist */,
+				EC7A53836C5BE3BC32110859 /* Models */,
+				5C9817AD1B8D40A150726309 /* ViewModels */,
+				AFEE755644FDB1CFED5B33CD /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		A52F54386F4C2DA095028E96 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E7FEF9E5FC810215DD8EB521 /* FamilyBank.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AFEE755644FDB1CFED5B33CD /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				9DC9186592F35345743B9E10 /* AccountsView.swift */,
+				24B6DCA8BEB2A6D749E6FA7F /* ContentView.swift */,
+				D8E829E6A78A7D8B5857B990 /* DashboardView.swift */,
+				1E0F44BA83226D7A0EF32870 /* SettingsView.swift */,
+				B8449FCFAD4C487DC82BF4D5 /* TasksView.swift */,
+				A5EE850F8AE85AF63B3134D0 /* TaskTemplatesView.swift */,
+				C14E37D5EB015B095C448803 /* TransactionsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		EC7A53836C5BE3BC32110859 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				47D6AEF615325BB481650842 /* Account.swift */,
+				4F44E5DDDC98C5456E0CEA96 /* FamilyMember.swift */,
+				600F09E27CE3F868A34FC65C /* Task.swift */,
+				8A287BE3DEB324C5FA72F798 /* TaskTemplate.swift */,
+				7F433FFEB0F794519E8DD5D4 /* Transaction.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7F90BCCE092700E464E7D776 /* FamilyBank */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 59306E6A7C3E54B6A62A4D11 /* Build configuration list for PBXNativeTarget "FamilyBank" */;
+			buildPhases = (
+				28CD3DF49D76BF2D41E8D9F9 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FamilyBank;
+			packageProductDependencies = (
+			);
+			productName = FamilyBank;
+			productReference = E7FEF9E5FC810215DD8EB521 /* FamilyBank.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C4A77AA92AABBF10809709FE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = 3E8A6DF9E2AF60FDF9C2DC69 /* Build configuration list for PBXProject "FamilyBank" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = 07C7785703B139DBA50E453C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7F90BCCE092700E464E7D776 /* FamilyBank */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		28CD3DF49D76BF2D41E8D9F9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6AC366006D10618FB9B14871 /* Account.swift in Sources */,
+				5F012F091F648B70F7C4FA06 /* AccountsView.swift in Sources */,
+				819EFBBD9D79A13181A62E1C /* ContentView.swift in Sources */,
+				7F0471A2DFFC1CBD39B0EEB3 /* DashboardView.swift in Sources */,
+				995E9B3BDCF7BA6630387139 /* FamilyBankApp.swift in Sources */,
+				962035F9BCAD0E5C31B17C99 /* FamilyBankManager.swift in Sources */,
+				173680AD5F2DA5B23617D6AC /* FamilyMember.swift in Sources */,
+				D1F05F5117EC85D67C54183C /* SettingsView.swift in Sources */,
+				E2860CED2CCC8D4E85666835 /* Task.swift in Sources */,
+				CF015ADADBF9819AFBF0FA15 /* TaskTemplate.swift in Sources */,
+				C52E99C3489E9FFC65A5BBD5 /* TaskTemplatesView.swift in Sources */,
+				BC1C44B211732B80A7F7DCC9 /* TasksView.swift in Sources */,
+				A87D86F1947C37D907A1C028 /* Transaction.swift in Sources */,
+				47B31FBB106B19E167D3CE32 /* TransactionsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		7EAD2DB4546E6BA82FE66F9A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Sources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.familybank.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		926CDEC7FF80DBD7C764728A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		99711A0FCC787A63348989A0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Sources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.familybank.app;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CC2D0CF98189BFEC228DA662 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3E8A6DF9E2AF60FDF9C2DC69 /* Build configuration list for PBXProject "FamilyBank" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				926CDEC7FF80DBD7C764728A /* Debug */,
+				CC2D0CF98189BFEC228DA662 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		59306E6A7C3E54B6A62A4D11 /* Build configuration list for PBXNativeTarget "FamilyBank" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7EAD2DB4546E6BA82FE66F9A /* Debug */,
+				99711A0FCC787A63348989A0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C4A77AA92AABBF10809709FE /* Project object */;
+}
