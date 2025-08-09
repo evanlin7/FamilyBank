@@ -87,3 +87,11 @@ enum TransactionCategory: String, CaseIterable, Codable, Hashable {
         }
     }
 } 
+
+struct EditableTransactionCategory: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var name: String
+    var icon: String
+    var color: String
+    var isEnabled: Bool
+}

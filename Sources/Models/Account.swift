@@ -19,6 +19,14 @@ struct Account: Identifiable, Codable, Hashable {
     }
 }
 
+struct EditableAccountType: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var name: String
+    var icon: String
+    var color: String
+    var isEnabled: Bool
+}
+
 enum AccountType: String, CaseIterable, Codable, Hashable {
     case salary = "工资账户"
     case bonus = "奖金账户"

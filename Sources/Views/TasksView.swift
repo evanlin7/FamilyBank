@@ -1,4 +1,5 @@
 import SwiftUI
+import LocalAuthentication
 
 enum TaskFilter: String, CaseIterable {
     case all = "全部"
@@ -11,90 +12,46 @@ enum TaskFilter: String, CaseIterable {
     }
 }
 
-struct TasksView: View {
-    @EnvironmentObject var familyBankManager: FamilyBankManager
-    @Environment(\.horizontalSizeClass) var horizontalSizeClass
-    @State private var selectedMember: FamilyMember?
-    @State private var showingAddTask = false
-    @State private var selectedFilter: TaskFilter = .all
-    
-    var body: some View {
-        if horizontalSizeClass == .regular {
-            // iPad横屏模式
-            iPadTasksView()
-        } else {
-            // iPhone/竖屏模式
-            PhoneTasksView()
-        }
-    }
+// 任务广场任务性质筛选
+enum PlazaNatureFilter: String, CaseIterable {
+    case all
+    case recurring
+    case oneTime
 }
 
-// iPad专用任务视图
-struct iPadTasksView: View {
+struct TasksView: View {
     @EnvironmentObject var familyBankManager: FamilyBankManager
     @State private var selectedMember: FamilyMember?
     @State private var showingAddTask = false
+    @State private var showingTaskTemplates = false
+    @State private var showingManageTemplates = false
+    @State private var showingTemplateMenu = false
     @State private var selectedFilter: TaskFilter = .all
-    @State private var selectedTask: Task?
+    @State private var showingPlazaAssigneeSheet = false
+    @State private var selectedPlazaTemplate: TaskTemplate?
+    // 完成提示
+    @State private var showCompletionAlert = false
+    @State private var completionAlertMessage: String = ""
+    @State private var showAuthErrorAlert = false
+    @State private var authErrorMessage: String = ""
+    // 任务广场筛选
+    @State private var plazaSelectedCategory: TaskCategory? = nil
+    // 移除任务类型筛选，仅保留类别与性质
+    @State private var plazaNatureFilter: PlazaNatureFilter = .all
+    @State private var plazaSearchText: String = ""
+    // 任务广场列数（1/2/3列，可切换）
+    @State private var plazaColumnCount: Int = 1
     
     var body: some View {
-        HStack(spacing: 0) {
-            // 左侧面板
-            VStack(spacing: 0) {
-                // 成员选择器
-                memberSelector
-                    .padding()
-                
-                Divider()
-                
-                // 过滤器
-                filterSection
-                    .padding()
-                
-                Divider()
-                
-                // 任务列表
-                tasksList
-                    .padding(.horizontal)
-                
-                Spacer()
+        ScrollView {
+            VStack(spacing: 20) {
+                // 任务广场（已发布的模板）
+                taskPlaza
             }
-            .frame(width: 400)
-            .background(Color(.systemGray6))
-            
-            Divider()
-            
-            // 右侧详情面板
-            if let task = selectedTask {
-                TaskDetailView(task: task, member: selectedMember ?? familyBankManager.currentMember ?? familyBankManager.familyMembers.first!)
-            } else {
-                // 空状态
-                VStack {
-                    Image(systemName: "checklist")
-                        .font(.system(size: 60))
-                        .foregroundColor(.gray)
-                    Text("选择一个任务查看详情")
-                        .font(.title2)
-                        .foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+            .padding()
         }
-        .navigationTitle("任务管理")
+        .navigationTitle("任务广场")
         .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                NavigationLink(destination: TaskTemplatesView()) {
-                    Image(systemName: "doc.text")
-                }
-            }
-            
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button(action: { showingAddTask = true }) {
-                    Image(systemName: "plus")
-                }
-            }
-        }
         .sheet(isPresented: $showingAddTask) {
             AddTaskView { task in
                 if let member = selectedMember ?? familyBankManager.currentMember {
@@ -102,86 +59,407 @@ struct iPadTasksView: View {
                 }
             }
         }
-    }
-    
-    private var memberSelector: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("选择成员")
-                .font(.headline)
-                .fontWeight(.semibold)
-            
-            HStack(spacing: 12) {
-                ForEach(familyBankManager.familyMembers) { member in
-                    MemberCard(member: member, isSelected: selectedMember?.id == member.id || (selectedMember == nil && familyBankManager.currentMember?.id == member.id))
-                        .onTapGesture {
-                            selectedMember = member
-                            selectedTask = nil
-                        }
+        .toolbar {
+            ToolbarItemGroup(placement: .navigationBarTrailing) {
+                Button {
+                    showingAddTask = true
+                } label: {
+                    Image(systemName: "plus")
+                }
+                Menu {
+                    Button("选择模板创建任务") { showingTaskTemplates = true }
+                    Button("发布/管理模板") { showingManageTemplates = true }
+                } label: {
+                    Image(systemName: "doc.text")
                 }
             }
         }
-    }
-    
-    private var filterSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("筛选")
-                .font(.headline)
-                .fontWeight(.semibold)
-            
-            HStack(spacing: 8) {
-                ForEach(TaskFilter.allCases, id: \.self) { filter in
-                    TaskFilterChip(filter: filter, isSelected: selectedFilter == filter)
-                        .onTapGesture {
-                            selectedFilter = filter
-                        }
+        .sheet(isPresented: $showingTaskTemplates) {
+            TaskTemplateSelectionView { template in
+                if let member = selectedMember ?? familyBankManager.currentMember {
+                    let task = Task(
+                        title: template.title,
+                        description: template.description,
+                        type: template.type,
+                        assignedTo: member.id,
+                        reward: template.reward,
+                        penalty: template.penalty,
+                        dueDate: Calendar.current.date(byAdding: .day, value: 7, to: Date())
+                    )
+                    familyBankManager.addTask(task, to: member)
+                    showingTaskTemplates = false
                 }
             }
         }
+        .sheet(isPresented: $showingManageTemplates) {
+            NavigationView { TaskTemplatesView() }
+                .environmentObject(familyBankManager)
+        }
+        .sheet(isPresented: $showingPlazaAssigneeSheet) {
+            PlazaAssigneePickerSheet(members: familyBankManager.familyMembers, preselected: selectedMember) { member in
+                if let template = selectedPlazaTemplate, let member = member {
+                    authenticateUserForPayout { success in
+                        if success {
+                            familyBankManager.completeTemplateTask(template, by: member)
+                            completionAlertMessage = "\(member.name) 完成了《\(template.title)》，奖励 +\(Int(template.reward))"
+                            showCompletionAlert = true
+                        } else {
+                            authErrorMessage = "身份验证失败，未增加余额。"
+                            showAuthErrorAlert = true
+                        }
+                    }
+                }
+                showingPlazaAssigneeSheet = false
+                selectedPlazaTemplate = nil
+            }
+        }
+        .alert("任务已完成", isPresented: $showCompletionAlert) {
+            Button("好的", role: .cancel) {}
+        } message: {
+            Text(completionAlertMessage)
+        }
+        .alert("需要身份验证", isPresented: $showAuthErrorAlert) {
+            Button("好的", role: .cancel) {}
+        } message: {
+            Text(authErrorMessage)
+        }
     }
     
-    private var tasksList: some View {
+    // 任务广场：展示当前所有已发布且可执行的任务模板
+    private var taskPlaza: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("任务列表")
-                .font(.headline)
-                .fontWeight(.semibold)
+            // 筛选条
+            plazaFilterBar
             
-            if let member = selectedMember ?? familyBankManager.currentMember {
-                let filteredTasks = getFilteredTasks(for: member)
-                
-                if filteredTasks.isEmpty {
-                    Text("暂无任务")
-                        .foregroundColor(.secondary)
-                        .italic()
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.top, 40)
-                } else {
-                    ScrollView {
-                        LazyVStack(spacing: 8) {
-                            ForEach(filteredTasks) { task in
-                                TaskListItem(task: task, member: member, isSelected: selectedTask?.id == task.id)
-                                    .onTapGesture {
-                                        selectedTask = task
-                                    }
-                            }
+            let templates = getFilteredPlazaTemplates()
+            if templates.isEmpty {
+                Text("暂无可执行任务")
+                    .foregroundColor(.secondary)
+            } else {
+                let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: max(1, min(3, plazaColumnCount)))
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(templates) { template in
+                        PlazaTemplateRow(template: template) {
+                            selectedPlazaTemplate = template
+                            showingPlazaAssigneeSheet = true
                         }
                     }
                 }
             }
         }
     }
-    
-    private func getFilteredTasks(for member: FamilyMember) -> [Task] {
-        let tasks = member.tasks
-        switch selectedFilter {
-        case .all:
-            return tasks
-        case .pending:
-            return tasks.filter { $0.status == .pending || $0.status == .inProgress }
-        case .completed:
-            return tasks.filter { $0.status == .completed }
-        case .overdue:
-            return tasks.filter { $0.status == .overdue }
+
+    // 任务广场筛选条
+    private var plazaFilterBar: some View {
+        VStack(spacing: 8) {
+            // 搜索框
+            HStack {
+                Image(systemName: "magnifyingglass").foregroundColor(.secondary)
+                TextField("搜索任务标题/描述...", text: $plazaSearchText)
+            }
+            .padding(10)
+            .background(Color(.systemGray6))
+            .cornerRadius(10)
+
+            // 分类筛选
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    plazaChip(title: "全部分类", selected: plazaSelectedCategory == nil) { plazaSelectedCategory = nil }
+                    ForEach(familyBankManager.enabledTaskCategories, id: \.self) { cat in
+                        plazaChip(title: cat.displayName, selected: plazaSelectedCategory == cat) { plazaSelectedCategory = cat }
+                    }
+                }
+                .padding(.horizontal, 2)
+            }
+
+            // 性质筛选 + 布局切换
+            HStack(spacing: 8) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        Divider().frame(height: 18)
+                        plazaChip(title: "全部性质", selected: plazaNatureFilter == .all) { plazaNatureFilter = .all }
+                        plazaChip(title: "常规", selected: plazaNatureFilter == .recurring) { plazaNatureFilter = .recurring }
+                        plazaChip(title: "一次性", selected: plazaNatureFilter == .oneTime) { plazaNatureFilter = .oneTime }
+                    }
+                    .padding(.horizontal, 2)
+                }
+                Spacer(minLength: 8)
+                HStack(spacing: 6) {
+                    layoutButton(symbol: "list.bullet", selected: plazaColumnCount == 1) { plazaColumnCount = 1 }
+                    layoutButton(symbol: "square.grid.2x2", selected: plazaColumnCount == 2) { plazaColumnCount = 2 }
+                    layoutButton(symbol: "square.grid.3x2", selected: plazaColumnCount == 3) { plazaColumnCount = 3 }
+                }
+            }
         }
+    }
+
+    // 单个Chip
+    private func plazaChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(selected ? Color.blue : Color(.systemGray5))
+                .foregroundColor(selected ? .white : .primary)
+                .cornerRadius(14)
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+
+    // 布局切换按钮
+    private func layoutButton(symbol: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.subheadline)
+                .foregroundColor(selected ? .white : .primary)
+                .padding(8)
+                .background(selected ? Color.blue : Color(.systemGray5))
+                .cornerRadius(8)
+        }
+        .buttonStyle(PlainButtonStyle())
+        .accessibilityLabel("切换布局")
+    }
+
+    // 计算筛选后的广场模板
+    private func getFilteredPlazaTemplates() -> [TaskTemplate] {
+        var items = familyBankManager.getTaskPlazaTemplates()
+        if let cat = plazaSelectedCategory {
+            items = items.filter { $0.category == cat }
+        }
+        // 不再按任务类型筛选
+        switch plazaNatureFilter {
+        case .all: break
+        case .recurring: items = items.filter { $0.isRecurring }
+        case .oneTime: items = items.filter { !$0.isRecurring }
+        }
+        if !plazaSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            let q = plazaSearchText.lowercased()
+            items = items.filter { $0.title.lowercased().contains(q) || $0.description.lowercased().contains(q) }
+        }
+        return items
+    }
+    
+    // 生物认证（指纹/面容/设备密码）
+    private func authenticateUserForPayout(completion: @escaping (Bool) -> Void) {
+        let context = LAContext()
+        context.localizedCancelTitle = "取消"
+        var error: NSError?
+        let reason = "确认身份以完成任务并增加余额"
+        // 优先使用生物识别，其次使用设备密码
+        if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
+            context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { success, _ in
+                DispatchQueue.main.async { completion(success) }
+            }
+        } else if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
+            context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { success, _ in
+                DispatchQueue.main.async { completion(success) }
+            }
+        } else {
+            DispatchQueue.main.async { completion(false) }
+        }
+    }
+    
+    // 旧版“我的任务/任务列表”相关视图与逻辑已移除，页面仅展示任务广场
+}
+
+// 任务模板选择视图
+struct TaskTemplateSelectionView: View {
+    @EnvironmentObject var familyBankManager: FamilyBankManager
+    @Environment(\.presentationMode) var presentationMode
+    
+    let onTemplateSelected: (TaskTemplate) -> Void
+    
+    var body: some View {
+        NavigationView {
+            List {
+                ForEach(familyBankManager.getActiveTaskTemplates()) { template in
+                    TaskTemplateCard(template: template) {
+                        onTemplateSelected(template)
+                        presentationMode.wrappedValue.dismiss()
+                    }
+                }
+            }
+            .navigationTitle("选择任务模板")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("取消") {
+                        presentationMode.wrappedValue.dismiss()
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 任务模板卡片
+struct TaskTemplateCard: View {
+    let template: TaskTemplate
+    let onTap: () -> Void
+    
+    var body: some View {
+        Button(action: onTap) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(template.title)
+                        .font(.headline)
+                        .foregroundColor(.primary)
+                    Spacer()
+                    Text("\(Int(template.reward)) 积分")
+                        .font(.subheadline)
+                        .foregroundColor(.blue)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.blue.opacity(0.1))
+                        .cornerRadius(6)
+                }
+                
+                Text(template.description)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .lineLimit(2)
+                
+                HStack {
+                    Label(template.category.displayName, systemImage: template.category.icon)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    
+                    Spacer()
+                    
+                    Text(template.type.displayName)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+            .padding()
+            .background(Color(.systemGray6))
+            .cornerRadius(10)
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+}
+
+// 选择完成人员的弹窗
+struct PlazaAssigneePickerSheet: View {
+    let members: [FamilyMember]
+    let preselected: FamilyMember?
+    let onPicked: (FamilyMember?) -> Void
+    @Environment(\.presentationMode) var presentationMode
+    @State private var selectedId: UUID?
+    
+    var body: some View {
+        NavigationView {
+            List {
+                ForEach(members) { member in
+                    HStack {
+                        Text(member.name)
+                        Spacer()
+                        if selectedId == member.id || (selectedId == nil && preselected?.id == member.id) {
+                            Image(systemName: "checkmark")
+                                .foregroundColor(.blue)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        selectedId = member.id
+                    }
+                }
+            }
+            .navigationTitle("选择完成人员")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("取消") {
+                        onPicked(nil)
+                        presentationMode.wrappedValue.dismiss()
+                    }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("确定") {
+                        let picked = members.first { $0.id == (selectedId ?? preselected?.id) }
+                        onPicked(picked)
+                        presentationMode.wrappedValue.dismiss()
+                    }
+                    .disabled(members.isEmpty)
+                }
+            }
+        }
+    }
+}
+
+// 任务广场模板行
+struct PlazaTemplateRow: View {
+    let template: TaskTemplate
+    let onSelect: () -> Void
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(template.title)
+                        .font(.headline)
+                        .lineLimit(1)
+                    Text(template.description)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .lineLimit(2)
+                }
+                Spacer()
+                // 放大金额显示
+                Text("+¥\(template.reward, specifier: "%.0f")")
+                    .font(.title)
+                    .fontWeight(.bold)
+                    .foregroundColor(.green)
+            }
+            
+            HStack(spacing: 8) {
+                Image(systemName: template.category.icon)
+                    .foregroundColor(Color(template.category.color))
+                Text(template.category.displayName)
+                    .font(.caption)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color(template.category.color).opacity(0.15))
+                    .cornerRadius(4)
+                if template.isRecurring {
+                    Text("常规")
+                        .font(.caption)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.gray.opacity(0.15))
+                        .cornerRadius(4)
+                } else {
+                    Text("一次性")
+                        .font(.caption)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.orange.opacity(0.15))
+                        .cornerRadius(4)
+                }
+                if template.isPublished {
+                    Text("已发布")
+                        .font(.caption)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.green.opacity(0.15))
+                        .cornerRadius(4)
+                }
+                Spacer()
+                Button(action: onSelect) {
+                    Text("去完成")
+                        .font(.subheadline)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Color.green)
+                        .foregroundColor(.white)
+                        .cornerRadius(6)
+                }
+            }
+        }
+        .padding()
+        .background(Color(.systemGray6))
+        .cornerRadius(10)
     }
 }
 
@@ -759,3 +1037,4 @@ struct TaskDetailView: View {
     TasksView()
         .environmentObject(FamilyBankManager())
 } 
+ 

@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 63;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -21,6 +21,8 @@
 		CF015ADADBF9819AFBF0FA15 /* TaskTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A287BE3DEB324C5FA72F798 /* TaskTemplate.swift */; };
 		D1F05F5117EC85D67C54183C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0F44BA83226D7A0EF32870 /* SettingsView.swift */; };
 		E2860CED2CCC8D4E85666835 /* Task.swift in Sources */ = {isa = PBXBuildFile; fileRef = 600F09E27CE3F868A34FC65C /* Task.swift */; };
+		F1A2B3C4D5E6F70891A2B3C4 /* CloudSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071891A2B3C4 /* CloudSyncService.swift */; };
+        F2A3B4C5D6E7F81902A3B4C5 /* CloudSyncConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F2A3B4C5D6071891A2B3C4 /* CloudSyncConfig.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,12 +36,14 @@
 		7F433FFEB0F794519E8DD5D4 /* Transaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transaction.swift; sourceTree = "<group>"; };
 		8A287BE3DEB324C5FA72F798 /* TaskTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskTemplate.swift; sourceTree = "<group>"; };
 		9DC9186592F35345743B9E10 /* AccountsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6071891A2B3C4 /* CloudSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncService.swift; sourceTree = "<group>"; };
+        E1F2A3B4C5D6071891A2B3C4 /* CloudSyncConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncConfig.swift; sourceTree = "<group>"; };
 		A5EE850F8AE85AF63B3134D0 /* TaskTemplatesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskTemplatesView.swift; sourceTree = "<group>"; };
 		AF3DB36A918288C5028D2FE4 /* FamilyBankManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyBankManager.swift; sourceTree = "<group>"; };
 		B8449FCFAD4C487DC82BF4D5 /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
 		C14E37D5EB015B095C448803 /* TransactionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsView.swift; sourceTree = "<group>"; };
 		D8E829E6A78A7D8B5857B990 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
-		E7FEF9E5FC810215DD8EB521 /* FamilyBank.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FamilyBank.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E7FEF9E5FC810215DD8EB521 /* FamilyBank.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FamilyBank.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -55,6 +59,8 @@
 			isa = PBXGroup;
 			children = (
 				AF3DB36A918288C5028D2FE4 /* FamilyBankManager.swift */,
+				A1B2C3D4E5F6071891A2B3C4 /* CloudSyncService.swift */,
+                E1F2A3B4C5D6071891A2B3C4 /* CloudSyncConfig.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -144,7 +150,6 @@
 			);
 			mainGroup = 07C7785703B139DBA50E453C;
 			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -172,6 +177,8 @@
 				BC1C44B211732B80A7F7DCC9 /* TasksView.swift in Sources */,
 				A87D86F1947C37D907A1C028 /* Transaction.swift in Sources */,
 				47B31FBB106B19E167D3CE32 /* TransactionsView.swift in Sources */,
+				F1A2B3C4D5E6F70891A2B3C4 /* CloudSyncService.swift in Sources */,
+                F2A3B4C5D6E7F81902A3B4C5 /* CloudSyncConfig.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -183,7 +190,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES;
+				// CODE_SIGN_ENTITLEMENTS = Sources/FamilyBank.entitlements; // 真机Personal Team调试请注释掉以禁用iCloud
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = S579T5HUP5;
 				INFOPLIST_FILE = Sources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -268,7 +278,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES;
+				// CODE_SIGN_ENTITLEMENTS = Sources/FamilyBank.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = S579T5HUP5;
 				INFOPLIST_FILE = Sources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

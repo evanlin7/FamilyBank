@@ -2,20 +2,145 @@ import SwiftUI
 
 struct AccountsView: View {
     @EnvironmentObject var familyBankManager: FamilyBankManager
-    @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @State private var selectedMember: FamilyMember?
     @State private var showingAddAccount = false
     @State private var showingTransfer = false
     @State private var selectedAccount: Account?
     @State private var showAllMembersView = false
+    @State private var showingDeleteAlert = false
+    @State private var accountPendingDeletion: Account?
     
     var body: some View {
-        if horizontalSizeClass == .regular {
-            // iPad横屏模式
-            iPadAccountsView()
-        } else {
-            // iPhone/竖屏模式
-            PhoneAccountsView()
+        ScrollView {
+            VStack(spacing: 20) {
+                // 成员选择器
+                memberSelector
+                
+                if let member = selectedMember ?? familyBankManager.currentMember {
+                    // 总资产概览
+                    totalBalanceSection(for: member)
+                    
+                    // 账户列表
+                    accountsList
+                    
+                    // 操作按钮
+                    actionButtons
+                }
+            }
+            .padding()
+        }
+        .navigationTitle("账户管理")
+        .navigationBarTitleDisplayMode(.large)
+        .alert("确认删除账户？", isPresented: $showingDeleteAlert) {
+            Button("取消", role: .cancel) {}
+            Button("删除", role: .destructive) {
+                if let account = accountPendingDeletion, let member = selectedMember ?? familyBankManager.currentMember {
+                    familyBankManager.deleteAccountAndTransactions(from: member, account: account)
+                    if selectedAccount?.id == account.id { selectedAccount = nil }
+                    accountPendingDeletion = nil
+                }
+            }
+        } message: {
+            Text("删除后将移除该账户及其所有交易记录，且不可恢复。")
+        }
+        .sheet(isPresented: $showingAddAccount) {
+            AddAccountView { account in
+                if let member = selectedMember ?? familyBankManager.currentMember {
+                    familyBankManager.addAccount(to: member, account: account)
+                }
+            }
+        }
+        .sheet(isPresented: $showingTransfer) {
+            TransferView(fromAccount: nil, member: selectedMember ?? familyBankManager.currentMember)
+        }
+    }
+    
+    private var memberSelector: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                ForEach(familyBankManager.familyMembers) { member in
+                    MemberCard(member: member, isSelected: selectedMember?.id == member.id || (selectedMember == nil && familyBankManager.currentMember?.id == member.id))
+                        .onTapGesture {
+                            selectedMember = member
+                        }
+                }
+            }
+            .padding(.horizontal)
+        }
+    }
+    
+    private func totalBalanceSection(for member: FamilyMember) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "dollarsign.circle.fill")
+                    .foregroundColor(.green)
+                    .font(.title2)
+                Text("总资产")
+                    .font(.headline)
+                Spacer()
+            }
+            
+            Text("¥\(familyBankManager.getTotalBalance(for: member), specifier: "%.2f")")
+                .font(.largeTitle)
+                .fontWeight(.bold)
+                .foregroundColor(.green)
+        }
+        .padding()
+        .background(Color(.systemGray6))
+        .cornerRadius(12)
+    }
+    
+    private var accountsList: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text("我的账户")
+                    .font(.title2)
+                    .fontWeight(.semibold)
+                Spacer()
+            }
+            
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 16) {
+                ForEach(selectedMember?.accounts ?? familyBankManager.currentMember?.accounts ?? []) { account in
+                    AccountCard(account: account)
+                        .onTapGesture { selectedAccount = account }
+                        .contextMenu {
+                            Button(role: .destructive) {
+                                accountPendingDeletion = account
+                                showingDeleteAlert = true
+                            } label: {
+                                Label("删除账户", systemImage: "trash")
+                            }
+                        }
+                }
+            }
+        }
+    }
+    
+    private var actionButtons: some View {
+        HStack(spacing: 16) {
+            Button(action: { showingAddAccount = true }) {
+                HStack {
+                    Image(systemName: "plus.circle.fill")
+                    Text("添加账户")
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.blue)
+                .foregroundColor(.white)
+                .cornerRadius(10)
+            }
+            
+            Button(action: { showingTransfer = true }) {
+                HStack {
+                    Image(systemName: "arrow.left.arrow.right.circle.fill")
+                    Text("转账")
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.green)
+                .foregroundColor(.white)
+                .cornerRadius(10)
+            }
         }
     }
 }
@@ -75,7 +200,14 @@ struct iPadAccountsView: View {
                     
                     // 右侧详情面板
                     if let account = selectedAccount {
-                        AccountDetailView(account: account, member: selectedMember ?? familyBankManager.currentMember ?? familyBankManager.familyMembers.first!)
+                        if let member = selectedMember ?? familyBankManager.currentMember ?? familyBankManager.familyMembers.first {
+                            AccountDetailView(account: account, member: member)
+                        } else {
+                            VStack {
+                                Text("请先添加成员")
+                                    .foregroundColor(.secondary)
+                            }
+                        }
                     } else {
                         // 空状态
                         VStack {
@@ -772,6 +904,7 @@ struct AccountDetailView: View {
 struct AddAccountView: View {
     let onAdd: (Account) -> Void
     @Environment(\.presentationMode) var presentationMode
+    @EnvironmentObject var familyBankManager: FamilyBankManager
     
     @State private var accountName = ""
     @State private var accountType = AccountType.salary
@@ -786,8 +919,12 @@ struct AddAccountView: View {
                     TextField("账户名称", text: $accountName)
                     
                     Picker("账户类型", selection: $accountType) {
-                        ForEach(AccountType.allCases, id: \.self) { type in
-                            Text(type.displayName).tag(type)
+                        ForEach(familyBankManager.enabledAccountTypes, id: \.self) { type in
+                            let meta = familyBankManager.accountTypeMeta(for: type)
+                            HStack {
+                                Image(systemName: meta.icon)
+                                Text(meta.name)
+                            }.tag(type)
                         }
                     }
                     
@@ -830,8 +967,8 @@ struct AddAccountView: View {
 
 // 转账视图
 struct TransferView: View {
-    let fromAccount: Account
-    let member: FamilyMember
+    let fromAccount: Account?
+    let member: FamilyMember?
     @EnvironmentObject var familyBankManager: FamilyBankManager
     @Environment(\.presentationMode) var presentationMode
     
@@ -840,7 +977,7 @@ struct TransferView: View {
     @State private var description = ""
     
     private var availableAccounts: [Account] {
-        member.accounts.filter { $0.id != fromAccount.id }
+        member?.accounts.filter { $0.id != (fromAccount?.id) } ?? []
     }
     
     var body: some View {
@@ -850,7 +987,7 @@ struct TransferView: View {
                     HStack {
                         Text("从账户:")
                         Spacer()
-                        Text(fromAccount.name)
+                        Text(fromAccount?.name ?? "选择账户")
                             .foregroundColor(.secondary)
                     }
                     
@@ -873,7 +1010,7 @@ struct TransferView: View {
                     Section(header: Text("转账预览")) {
                         HStack {
                             Text("从")
-                            Text(fromAccount.name)
+                            Text(fromAccount?.name ?? "账户")
                             Text("转账")
                             Text("¥\(transferAmount, specifier: "%.2f")")
                             Text("到")
@@ -898,12 +1035,15 @@ struct TransferView: View {
                         if let toAccount = selectedToAccount,
                            let transferAmount = Double(amount),
                            transferAmount > 0 {
+                            guard let memberToUse = member ?? familyBankManager.currentMember ?? familyBankManager.familyMembers.first,
+                                  let fromAccountToUse = (fromAccount ?? memberToUse.accounts.first) else { return }
+                            
                             familyBankManager.transferFunds(
-                                from: fromAccount,
+                                from: fromAccountToUse,
                                 to: toAccount,
                                 amount: transferAmount,
                                 description: description.isEmpty ? "转账" : description,
-                                member: member
+                                member: memberToUse
                             )
                             presentationMode.wrappedValue.dismiss()
                         }

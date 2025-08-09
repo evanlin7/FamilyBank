@@ -87,7 +87,7 @@ struct TaskTemplatesView: View {
                 }
                 
                 // 各个类别
-                ForEach(TaskCategory.allCases, id: \.self) { category in
+                ForEach(familyBankManager.enabledTaskCategories, id: \.self) { category in
                     CategoryChip(
                         category: category,
                         isSelected: selectedCategory == category,
@@ -170,14 +170,6 @@ struct TaskTemplateRow: View {
                         .font(.headline)
                     
                     HStack {
-                        Text(template.type.displayName)
-                            .font(.caption)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.blue.opacity(0.2))
-                            .foregroundColor(.blue)
-                            .cornerRadius(4)
-                        
                         Text(template.category.displayName)
                             .font(.caption)
                             .padding(.horizontal, 6)
@@ -190,7 +182,7 @@ struct TaskTemplateRow: View {
                 
                 Spacer()
                 
-                VStack(alignment: .trailing, spacing: 4) {
+                VStack(alignment: .trailing, spacing: 6) {
                     Text("+¥\(template.reward, specifier: "%.2f")")
                         .font(.subheadline)
                         .fontWeight(.semibold)
@@ -201,6 +193,12 @@ struct TaskTemplateRow: View {
                             .font(.caption)
                             .foregroundColor(.red)
                     }
+                    Button {
+                        showingTemplateDetail = true
+                    } label: {
+                        Image(systemName: "pencil")
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             
@@ -209,32 +207,52 @@ struct TaskTemplateRow: View {
                 .foregroundColor(.secondary)
                 .lineLimit(2)
             
-            HStack {
+            HStack(spacing: 8) {
                 Spacer()
-                
-                Button("发布任务") {
-                    showingPublishSheet = true
+                if template.isPublished {
+                    Text("已发布")
+                        .font(.caption)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.green.opacity(0.15))
+                        .cornerRadius(6)
+                    Button("下架") {
+                        familyBankManager.unpublishTemplate(template)
+                    }
+                    .font(.caption)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.red)
+                    .foregroundColor(.white)
+                    .cornerRadius(6)
+                    .buttonStyle(.plain)
+                } else {
+                    Button("发布到广场") {
+                        showingPublishSheet = true
+                    }
+                    .font(.caption)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.green)
+                    .foregroundColor(.white)
+                    .cornerRadius(6)
+                    .buttonStyle(.plain)
                 }
-                .font(.caption)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(Color.green)
-                .foregroundColor(.white)
-                .cornerRadius(6)
             }
         }
         .padding()
         .background(Color(.systemBackground))
         .cornerRadius(12)
         .shadow(radius: 2)
-        .onTapGesture {
-            showingTemplateDetail = true
-        }
+        // 移除整卡点击，避免与内按钮冲突
         .sheet(isPresented: $showingTemplateDetail) {
-            TaskTemplateDetailView(template: template)
+            EditTaskTemplateView(template: template) { updated in
+                familyBankManager.updateTaskTemplate(updated)
+            }
         }
         .sheet(isPresented: $showingPublishSheet) {
             PublishTaskView(template: template)
+                .environmentObject(familyBankManager)
         }
     }
 }
@@ -243,7 +261,7 @@ struct AddTaskTemplateView: View {
     @Environment(\.presentationMode) var presentationMode
     @State private var title = ""
     @State private var description = ""
-    @State private var selectedType: TaskType = .daily
+    // 不再区分任务类型，内部默认 daily
     @State private var selectedCategory: TaskCategory = .general
     @State private var reward = ""
     @State private var penalty = ""
@@ -257,16 +275,6 @@ struct AddTaskTemplateView: View {
                     TextField("任务标题", text: $title)
                     
                     TextField("任务描述", text: $description)
-                    
-                    Picker("任务类型", selection: $selectedType) {
-                        ForEach(TaskType.allCases, id: \.self) { type in
-                            HStack {
-                                Image(systemName: type.icon)
-                                Text(type.displayName)
-                            }
-                            .tag(type)
-                        }
-                    }
                     
                     Picker("任务类别", selection: $selectedCategory) {
                         ForEach(TaskCategory.allCases, id: \.self) { category in
@@ -301,7 +309,7 @@ struct AddTaskTemplateView: View {
                         let template = TaskTemplate(
                             title: title,
                             description: description,
-                            type: selectedType,
+                            type: .daily,
                             reward: Double(reward) ?? 0.0,
                             penalty: Double(penalty) ?? 0.0,
                             category: selectedCategory
@@ -463,7 +471,6 @@ struct EditTaskTemplateView: View {
     @Environment(\.presentationMode) var presentationMode
     @State private var title: String
     @State private var description: String
-    @State private var selectedType: TaskType
     @State private var selectedCategory: TaskCategory
     @State private var reward: String
     @State private var penalty: String
@@ -475,7 +482,6 @@ struct EditTaskTemplateView: View {
         self.onUpdate = onUpdate
         self._title = State(initialValue: template.title)
         self._description = State(initialValue: template.description)
-        self._selectedType = State(initialValue: template.type)
         self._selectedCategory = State(initialValue: template.category)
         self._reward = State(initialValue: String(template.reward))
         self._penalty = State(initialValue: String(template.penalty))
@@ -488,16 +494,6 @@ struct EditTaskTemplateView: View {
                     TextField("任务标题", text: $title)
                     
                     TextField("任务描述", text: $description)
-                    
-                    Picker("任务类型", selection: $selectedType) {
-                        ForEach(TaskType.allCases, id: \.self) { type in
-                            HStack {
-                                Image(systemName: type.icon)
-                                Text(type.displayName)
-                            }
-                            .tag(type)
-                        }
-                    }
                     
                     Picker("任务类别", selection: $selectedCategory) {
                         ForEach(TaskCategory.allCases, id: \.self) { category in
@@ -532,7 +528,6 @@ struct EditTaskTemplateView: View {
                         var updatedTemplate = template
                         updatedTemplate.title = title
                         updatedTemplate.description = description
-                        updatedTemplate.type = selectedType
                         updatedTemplate.category = selectedCategory
                         updatedTemplate.reward = Double(reward) ?? 0.0
                         updatedTemplate.penalty = Double(penalty) ?? 0.0
@@ -552,19 +547,23 @@ struct PublishTaskView: View {
     @EnvironmentObject var familyBankManager: FamilyBankManager
     @Environment(\.presentationMode) var presentationMode
     @State private var selectedMember: FamilyMember?
+    @State private var selectedNatureIsRecurring: Bool = true
     @State private var hasDueDate = false
     @State private var dueDate = Date()
     
     var body: some View {
         NavigationView {
             Form {
-                Section(header: Text("选择成员")) {
+                Section(header: Text("选择成员(可选)")) {
                     Picker("分配给", selection: $selectedMember) {
-                        Text("选择成员").tag(nil as FamilyMember?)
+                        Text("不立即分配").tag(nil as FamilyMember?)
                         ForEach(familyBankManager.familyMembers) { member in
                             Text(member.name).tag(member as FamilyMember?)
                         }
                     }
+                    Text("提示：发布到广场后，孩子可在任务广场自行领取并完成。")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
                 }
                 
                 Section(header: Text("截止日期")) {
@@ -598,6 +597,17 @@ struct PublishTaskView: View {
                                 .foregroundColor(.red)
                         }
                     }
+                    
+                    HStack {
+                        Text("性质")
+                        Spacer()
+                        Picker("性质", selection: $selectedNatureIsRecurring) {
+                            Text("常规").tag(true)
+                            Text("一次性").tag(false)
+                        }
+                        .pickerStyle(SegmentedPickerStyle())
+                        .frame(width: 180)
+                    }
                 }
             }
             .navigationTitle("发布任务")
@@ -611,16 +621,14 @@ struct PublishTaskView: View {
                 
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("发布") {
+                        // 标记模板为已发布（含性质）
+                        familyBankManager.publishTemplate(template, isRecurring: selectedNatureIsRecurring)
+                        // 如选择成员，则立即分配一份
                         if let member = selectedMember {
-                            familyBankManager.publishTaskFromTemplate(
-                                template,
-                                to: member,
-                                dueDate: hasDueDate ? dueDate : nil
-                            )
+                            familyBankManager.publishTaskFromTemplate(template, to: member, dueDate: hasDueDate ? dueDate : nil)
                         }
                         presentationMode.wrappedValue.dismiss()
                     }
-                    .disabled(selectedMember == nil)
                 }
             }
         }

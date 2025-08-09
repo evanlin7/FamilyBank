@@ -8,6 +8,10 @@ struct TaskTemplate: Identifiable, Codable {
     var reward: Double
     var penalty: Double
     var category: TaskCategory
+    // 是否已发布到任务广场
+    var isPublished: Bool = false
+    // 是否为常规（可反复完成）任务；false 表示一次性任务
+    var isRecurring: Bool = true
     var isActive: Bool
     var createdDate: Date
     
@@ -18,6 +22,8 @@ struct TaskTemplate: Identifiable, Codable {
         self.reward = reward
         self.penalty = penalty
         self.category = category
+        self.isPublished = false
+        self.isRecurring = true
         self.isActive = true
         self.createdDate = Date()
     }
@@ -63,3 +69,11 @@ enum TaskCategory: String, CaseIterable, Codable {
         }
     }
 } 
+
+struct EditableTaskCategory: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var name: String
+    var icon: String
+    var color: String
+    var isEnabled: Bool
+}

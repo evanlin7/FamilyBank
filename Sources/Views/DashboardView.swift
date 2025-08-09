@@ -1,53 +1,80 @@
 import SwiftUI
+import UIKit
 
 struct DashboardView: View {
     @EnvironmentObject var familyBankManager: FamilyBankManager
-    @State private var selectedMember: FamilyMember?
     
     var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(spacing: 20) {
-                    // 成员选择器
-                    memberSelector
-                    
-                    if let member = selectedMember ?? familyBankManager.currentMember {
-                        // 总资产概览
-                        totalBalanceCard(for: member)
-                        
-                        // 月度收支统计
-                        monthlyStatsCard(for: member)
-                        
-                        // 账户列表
-                        accountsOverview(for: member)
-                        
-                        // 待完成任务
-                        pendingTasksCard(for: member)
-                        
-                        // 最近交易
-                        recentTransactionsCard(for: member)
-                    }
-                }
-                .padding()
+        ScrollView {
+            VStack(spacing: 20) {
+                // 全员账户总览（分列展示，便于对比）
+                allMembersAccountsGrid
             }
-            .navigationTitle("家庭银行")
-            .navigationBarTitleDisplayMode(.large)
+            .padding()
         }
+        .navigationTitle("家庭银行")
+        .navigationBarTitleDisplayMode(.large)
     }
     
-    private var memberSelector: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
+    // 全员账户分列展示
+    private var allMembersAccountsGrid: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "person.3.fill").foregroundColor(.blue)
+                Text("全员账户一览").font(.headline)
+                Spacer()
+            }
+            
+            let columns = [GridItem(.adaptive(minimum: 320), spacing: 12)]
+            LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(familyBankManager.familyMembers) { member in
-                    MemberCard(member: member, isSelected: selectedMember?.id == member.id || (selectedMember == nil && familyBankManager.currentMember?.id == member.id))
-                        .onTapGesture {
-                            selectedMember = member
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 10) {
+                            if let data = member.avatarData, let ui = UIImage(data: data) {
+                                Image(uiImage: ui)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 28, height: 28)
+                                    .clipShape(Circle())
+                            } else {
+                                Image(systemName: member.avatar)
+                                    .foregroundColor(.blue)
+                            }
+                            Text(member.name).font(.subheadline).fontWeight(.semibold)
+                            Spacer()
+                            VStack(alignment: .trailing, spacing: 4) {
+                                Text("总资产  ¥\(familyBankManager.getTotalBalance(for: member), specifier: "%.2f")")
+                                    .font(.headline)
+                                HStack(spacing: 8) {
+                                    Text("本月收入  ¥\(familyBankManager.getMonthlyIncome(for: member), specifier: "%.2f")")
+                                        .font(.caption)
+                                        .foregroundColor(.green)
+                                    Text("支出  ¥\(familyBankManager.getMonthlyExpense(for: member), specifier: "%.2f")")
+                                        .font(.caption)
+                                        .foregroundColor(.red)
+                                }
+                            }
                         }
+                        
+                        // 该成员的账户以两列卡片展示
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
+                            ForEach(member.accounts) { account in
+                                AccountCard(account: account)
+                            }
+                        }
+                    }
+                    .padding()
+                    .background(Color(.systemGray6))
+                    .cornerRadius(12)
                 }
             }
-            .padding(.horizontal)
         }
+        .padding()
+        .background(Color(.systemGray6))
+        .cornerRadius(12)
     }
+
+    
     
     private func totalBalanceCard(for member: FamilyMember) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -205,9 +232,18 @@ struct MemberCard: View {
     
     var body: some View {
         VStack(spacing: 8) {
-            Image(systemName: member.avatar)
-                .font(.title)
-                .foregroundColor(isSelected ? .white : .blue)
+            if let data = member.avatarData, let ui = UIImage(data: data) {
+                Image(uiImage: ui)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 44, height: 44)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(isSelected ? Color.white.opacity(0.8) : Color.blue.opacity(0.2), lineWidth: 1))
+            } else {
+                Image(systemName: member.avatar)
+                    .font(.title)
+                    .foregroundColor(isSelected ? .white : .blue)
+            }
             
             Text(member.name)
                 .font(.subheadline)

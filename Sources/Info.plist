@@ -54,5 +54,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>用于拍摄成员头像</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>用于保存头像到相册</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>用于从相册选择成员头像</string>
 </dict>
 </plist>

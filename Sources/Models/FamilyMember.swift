@@ -7,7 +7,10 @@ struct FamilyMember: Identifiable, Codable, Hashable {
     var role: FamilyRole
     var accounts: [Account]
     var tasks: [Task]
+    // 旧版：系统图标名
     var avatar: String
+    // 新增：真实头像照片数据（优先显示）
+    var avatarData: Data?
     
     init(name: String, age: Int, role: FamilyRole) {
         self.name = name
@@ -16,6 +19,7 @@ struct FamilyMember: Identifiable, Codable, Hashable {
         self.accounts = []
         self.tasks = []
         self.avatar = "person.circle.fill"
+        self.avatarData = nil
     }
     
     // 实现Hashable协议

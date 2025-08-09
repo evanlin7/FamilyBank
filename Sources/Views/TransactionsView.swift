@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum TransactionFilter: String, CaseIterable {
     case all = "全部"
@@ -13,218 +14,178 @@ enum TransactionFilter: String, CaseIterable {
 
 struct TransactionsView: View {
     @EnvironmentObject var familyBankManager: FamilyBankManager
-    @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @State private var selectedMember: FamilyMember?
     @State private var showingAddTransaction = false
     @State private var selectedFilter: TransactionFilter = .all
     @State private var searchText = ""
     
     var body: some View {
-        if horizontalSizeClass == .regular {
-            // iPad横屏模式
-            iPadTransactionsView()
-        } else {
-            // iPhone/竖屏模式
-            PhoneTransactionsView()
-        }
-    }
-}
-
-// iPad专用交易视图
-struct iPadTransactionsView: View {
-    @EnvironmentObject var familyBankManager: FamilyBankManager
-    @State private var selectedMember: FamilyMember?
-    @State private var showingAddTransaction = false
-    @State private var selectedFilter: TransactionFilter = .all
-    @State private var searchText = ""
-    @State private var selectedTransaction: Transaction?
-    
-    var body: some View {
-        HStack(spacing: 0) {
-            // 左侧面板
-            VStack(spacing: 0) {
+        ScrollView {
+            VStack(spacing: 20) {
                 // 成员选择器
                 memberSelector
-                    .padding()
                 
-                Divider()
-                
-                // 交易统计
                 if let member = selectedMember ?? familyBankManager.currentMember {
+                    // 交易统计
                     transactionStatsSection(for: member)
-                        .padding()
                     
-                    Divider()
+                    // 搜索和过滤器
+                    searchAndFilterSection
+                    
+                    // 交易列表
+                    transactionsList
+                    
+                    // 操作按钮
+                    actionButtons
                 }
-                
-                // 搜索和过滤器
-                searchAndFilterSection
-                    .padding()
-                
-                Divider()
-                
-                // 交易列表
-                transactionsList
-                    .padding(.horizontal)
-                
-                Spacer()
             }
-            .frame(width: 400)
-            .background(Color(.systemGray6))
-            
-            Divider()
-            
-            // 右侧详情面板
-            if let transaction = selectedTransaction {
-                TransactionDetailView(transaction: transaction)
-            } else {
-                // 空状态
-                VStack {
-                    Image(systemName: "list.bullet")
-                        .font(.system(size: 60))
-                        .foregroundColor(.gray)
-                    Text("选择一个交易查看详情")
-                        .font(.title2)
-                        .foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+            .padding()
         }
         .navigationTitle("交易记录")
         .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button(action: { showingAddTransaction = true }) {
-                    Image(systemName: "plus")
-                }
-            }
-        }
         .sheet(isPresented: $showingAddTransaction) {
-            AddTransactionView { transaction, account in
-                if let member = selectedMember ?? familyBankManager.currentMember {
+            AddTransactionView(member: selectedMember ?? familyBankManager.currentMember ?? familyBankManager.familyMembers.first ?? FamilyMember(name: "", age: 0, role: .child)) { transaction, account in
+                if let member = selectedMember ?? familyBankManager.currentMember ?? familyBankManager.familyMembers.first {
                     familyBankManager.addTransaction(to: account, transaction: transaction, for: member)
                 }
             }
+            .environmentObject(familyBankManager)
         }
     }
     
     private var memberSelector: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("选择成员")
-                .font(.headline)
-                .fontWeight(.semibold)
-            
+        ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 ForEach(familyBankManager.familyMembers) { member in
                     MemberCard(member: member, isSelected: selectedMember?.id == member.id || (selectedMember == nil && familyBankManager.currentMember?.id == member.id))
                         .onTapGesture {
                             selectedMember = member
-                            selectedTransaction = nil
                         }
                 }
             }
+            .padding(.horizontal)
         }
     }
     
     private func transactionStatsSection(for member: FamilyMember) -> some View {
         VStack(spacing: 16) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("本月收入")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Image(systemName: "arrow.up.circle.fill")
+                            .foregroundColor(.green)
+                        Text("本月收入")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
                     Text("¥\(familyBankManager.getMonthlyIncome(for: member), specifier: "%.2f")")
                         .font(.title2)
-                        .fontWeight(.bold)
+                        .fontWeight(.semibold)
                         .foregroundColor(.green)
                 }
                 
                 Spacer()
                 
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text("本月支出")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                VStack(alignment: .trailing, spacing: 8) {
+                    HStack {
+                        Text("本月支出")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                        Image(systemName: "arrow.down.circle.fill")
+                            .foregroundColor(.red)
+                    }
                     Text("¥\(familyBankManager.getMonthlyExpense(for: member), specifier: "%.2f")")
                         .font(.title2)
-                        .fontWeight(.bold)
+                        .fontWeight(.semibold)
                         .foregroundColor(.red)
                 }
             }
-            
-            HStack {
-                Text("净收入")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                Spacer()
-                let netIncome = familyBankManager.getMonthlyIncome(for: member) - familyBankManager.getMonthlyExpense(for: member)
-                Text("¥\(netIncome, specifier: "%.2f")")
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .foregroundColor(netIncome >= 0 ? .green : .red)
-            }
         }
         .padding()
-        .background(Color(.systemBackground))
+        .background(Color(.systemGray6))
         .cornerRadius(12)
     }
     
     private var searchAndFilterSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(spacing: 16) {
             // 搜索框
             HStack {
                 Image(systemName: "magnifyingglass")
                     .foregroundColor(.secondary)
-                TextField("搜索交易", text: $searchText)
+                TextField("搜索交易...", text: $searchText)
             }
-            .padding(8)
-            .background(Color(.systemBackground))
-            .cornerRadius(8)
+            .padding()
+            .background(Color(.systemGray6))
+            .cornerRadius(10)
             
             // 过滤器
-            HStack(spacing: 8) {
-                ForEach(TransactionFilter.allCases, id: \.self) { filter in
-                    TransactionFilterChip(filter: filter, isSelected: selectedFilter == filter)
-                        .onTapGesture {
-                            selectedFilter = filter
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(TransactionFilter.allCases, id: \.self) { filter in
+                        Button(action: { selectedFilter = filter }) {
+                            Text(filter.displayName)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 8)
+                                .background(selectedFilter == filter ? Color.blue : Color(.systemGray5))
+                                .foregroundColor(selectedFilter == filter ? .white : .primary)
+                                .cornerRadius(20)
                         }
+                    }
                 }
+                .padding(.horizontal)
             }
         }
     }
     
     private var transactionsList: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("交易列表")
-                .font(.headline)
-                .fontWeight(.semibold)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text("交易记录")
+                    .font(.title2)
+                    .fontWeight(.semibold)
+                Spacer()
+            }
             
-            if let member = selectedMember ?? familyBankManager.currentMember {
-                let filteredTransactions = getFilteredTransactions(for: member)
-                
-                if filteredTransactions.isEmpty {
+            let member = selectedMember ?? familyBankManager.currentMember
+            let filteredTransactions = getFilteredTransactions(for: member)
+            
+            if filteredTransactions.isEmpty {
+                VStack {
+                    Image(systemName: "list.bullet")
+                        .font(.system(size: 40))
+                        .foregroundColor(.gray)
                     Text("暂无交易记录")
+                        .font(.title3)
                         .foregroundColor(.secondary)
-                        .italic()
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.top, 40)
-                } else {
-                    ScrollView {
-                        LazyVStack(spacing: 8) {
-                            ForEach(filteredTransactions) { transaction in
-                                TransactionListItem(transaction: transaction, isSelected: selectedTransaction?.id == transaction.id)
-                                    .onTapGesture {
-                                        selectedTransaction = transaction
-                                    }
-                            }
-                        }
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+            } else {
+                LazyVStack(spacing: 12) {
+                    ForEach(filteredTransactions) { transaction in
+                        TransactionRow(transaction: transaction)
                     }
                 }
             }
         }
     }
     
-    private func getFilteredTransactions(for member: FamilyMember) -> [Transaction] {
+    private var actionButtons: some View {
+        Button(action: { showingAddTransaction = true }) {
+            HStack {
+                Image(systemName: "plus.circle.fill")
+                Text("添加交易")
+            }
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(Color.blue)
+            .foregroundColor(.white)
+            .cornerRadius(10)
+        }
+    }
+    
+    private func getFilteredTransactions(for member: FamilyMember?) -> [Transaction] {
+        guard let member = member else { return [] }
         let allTransactions = member.accounts.flatMap { $0.transactions }
         let sortedTransactions = allTransactions.sorted { $0.date > $1.date }
         
@@ -409,11 +370,12 @@ struct PhoneTransactionsView: View {
                 }
             }
             .sheet(isPresented: $showingAddTransaction) {
-                AddTransactionView { transaction, account in
-                    if let member = selectedMember ?? familyBankManager.currentMember {
+                AddTransactionView(member: selectedMember ?? familyBankManager.currentMember ?? familyBankManager.familyMembers.first ?? FamilyMember(name: "", age: 0, role: .child)) { transaction, account in
+                    if let member = selectedMember ?? familyBankManager.currentMember ?? familyBankManager.familyMembers.first {
                         familyBankManager.addTransaction(to: account, transaction: transaction, for: member)
                     }
                 }
+                .environmentObject(familyBankManager)
             }
         }
     }
@@ -626,6 +588,7 @@ struct TransactionDetailRow: View {
 }
 
 struct AddTransactionView: View {
+    let member: FamilyMember
     @Environment(\.presentationMode) var presentationMode
     @State private var amount = ""
     @State private var selectedType: TransactionType = .expense
@@ -637,20 +600,10 @@ struct AddTransactionView: View {
     
     let onAdd: (Transaction, Account) -> Void
     
-    var availableAccounts: [Account] {
-        guard let member = familyBankManager.currentMember else { return [] }
-        return member.accounts
-    }
+    var availableAccounts: [Account] { member.accounts }
     
     var availableCategories: [TransactionCategory] {
-        switch selectedType {
-        case .income:
-            return [.salary, .bonus, .allowance, .gift, .reward]
-        case .expense:
-            return [.food, .clothing, .entertainment, .education, .transportation, .shopping, .penalty]
-        case .transfer:
-            return [.transfer, .investment, .saving]
-        }
+        familyBankManager.enabledTransactionCategories(for: selectedType)
     }
     
     var body: some View {
@@ -672,9 +625,10 @@ struct AddTransactionView: View {
                     
                     Picker("交易类别", selection: $selectedCategory) {
                         ForEach(availableCategories, id: \.self) { category in
+                            let meta = familyBankManager.transactionCategoryMeta(for: category)
                             HStack {
-                                Image(systemName: category.icon)
-                                Text(category.displayName)
+                                Image(systemName: meta.icon)
+                                Text(meta.name)
                             }
                             .tag(category)
                         }

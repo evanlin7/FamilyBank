@@ -6,22 +6,29 @@ class FamilyBankManager: ObservableObject {
     @Published var currentMember: FamilyMember?
     @Published var selectedTab: Int = 0
     @Published var taskTemplates: [TaskTemplate] = []
+    // 应用设置：可编辑的账户类型/任务类别/交易类别
+    @Published var accountTypeSettings: [EditableAccountType] = []
+    @Published var taskCategorySettings: [EditableTaskCategory] = []
+    @Published var transactionCategorySettings: [EditableTransactionCategory] = []
     
     private let userDefaults = UserDefaults.standard
+    private let cloud = CloudSyncService()
     private let familyMembersKey = "FamilyMembers"
     private let taskTemplatesKey = "TaskTemplates"
+    private let accountTypeSettingsKey = "AccountTypeSettings"
+    private let taskCategorySettingsKey = "TaskCategorySettings"
+    private let transactionCategorySettingsKey = "TransactionCategorySettings"
     
     init() {
         loadData()
-        if familyMembers.isEmpty {
-            setupDefaultFamily()
-        }
-        if taskTemplates.isEmpty {
-            setupDefaultTaskTemplates()
-        }
+        loadEditableSettings()
         // 确保currentMember不为nil
         if currentMember == nil && !familyMembers.isEmpty {
             currentMember = familyMembers.first
+        }
+        // 启动时尝试拉取最新云端数据（仅启用云同步时）
+        if CloudSyncConfig.isEnabled {
+            syncFromCloudIfNewer()
         }
     }
     
@@ -33,6 +40,8 @@ class FamilyBankManager: ObservableObject {
         if let encoded = try? JSONEncoder().encode(taskTemplates) {
             userDefaults.set(encoded, forKey: taskTemplatesKey)
         }
+        saveEditableSettings()
+        saveToCloud()
     }
     
     private func loadData() {
@@ -43,6 +52,186 @@ class FamilyBankManager: ObservableObject {
         if let data = userDefaults.data(forKey: taskTemplatesKey),
            let decoded = try? JSONDecoder().decode([TaskTemplate].self, from: data) {
             taskTemplates = decoded
+        }
+    }
+
+    // MARK: - 可编辑设置 持久化
+    private func loadEditableSettings() {
+        if let data = userDefaults.data(forKey: accountTypeSettingsKey),
+           let decoded = try? JSONDecoder().decode([EditableAccountType].self, from: data) {
+            accountTypeSettings = decoded
+        }
+        if let data = userDefaults.data(forKey: taskCategorySettingsKey),
+           let decoded = try? JSONDecoder().decode([EditableTaskCategory].self, from: data) {
+            taskCategorySettings = decoded
+        }
+        if let data = userDefaults.data(forKey: transactionCategorySettingsKey),
+           let decoded = try? JSONDecoder().decode([EditableTransactionCategory].self, from: data) {
+            transactionCategorySettings = decoded
+        }
+        // 默认初始化（首装或被清空时）
+        if accountTypeSettings.isEmpty {
+            accountTypeSettings = AccountType.allCases.map { EditableAccountType(name: $0.displayName, icon: $0.icon, color: $0.color, isEnabled: true) }
+        }
+        if taskCategorySettings.isEmpty {
+            taskCategorySettings = TaskCategory.allCases.map { EditableTaskCategory(name: $0.displayName, icon: $0.icon, color: $0.color, isEnabled: true) }
+        }
+        if transactionCategorySettings.isEmpty {
+            transactionCategorySettings = TransactionCategory.allCases.map {
+                EditableTransactionCategory(name: $0.displayName, icon: $0.icon, color: defaultColor(for: $0), isEnabled: true)
+            }
+        }
+    }
+    
+    private func saveEditableSettings() {
+        if let encoded = try? JSONEncoder().encode(accountTypeSettings) {
+            userDefaults.set(encoded, forKey: accountTypeSettingsKey)
+        }
+        if let encoded = try? JSONEncoder().encode(taskCategorySettings) {
+            userDefaults.set(encoded, forKey: taskCategorySettingsKey)
+        }
+        if let encoded = try? JSONEncoder().encode(transactionCategorySettings) {
+            userDefaults.set(encoded, forKey: transactionCategorySettingsKey)
+        }
+    }
+
+    // MARK: - 设置映射与启用过滤
+    struct AccountTypeMeta { let name: String; let icon: String; let color: String; let isEnabled: Bool }
+    struct TaskCategoryMeta { let name: String; let icon: String; let color: String; let isEnabled: Bool }
+    struct TransactionCategoryMeta { let name: String; let icon: String; let color: String; let isEnabled: Bool }
+
+    private func alignedSetting<T>(index: Int, in array: [T]) -> T? { index < array.count ? array[index] : nil }
+
+    func accountTypeMeta(for type: AccountType) -> AccountTypeMeta {
+        let all = AccountType.allCases
+        let idx = all.firstIndex(of: type) ?? 0
+        let setting = alignedSetting(index: idx, in: accountTypeSettings)
+        return AccountTypeMeta(
+            name: setting?.name ?? type.displayName,
+            icon: setting?.icon ?? type.icon,
+            color: setting?.color ?? type.color,
+            isEnabled: setting?.isEnabled ?? true
+        )
+    }
+
+    func taskCategoryMeta(for category: TaskCategory) -> TaskCategoryMeta {
+        let all = TaskCategory.allCases
+        let idx = all.firstIndex(of: category) ?? 0
+        let setting = alignedSetting(index: idx, in: taskCategorySettings)
+        return TaskCategoryMeta(
+            name: setting?.name ?? category.displayName,
+            icon: setting?.icon ?? category.icon,
+            color: setting?.color ?? category.color,
+            isEnabled: setting?.isEnabled ?? true
+        )
+    }
+
+    func transactionCategoryMeta(for category: TransactionCategory) -> TransactionCategoryMeta {
+        let all = TransactionCategory.allCases
+        let idx = all.firstIndex(of: category) ?? 0
+        let setting = alignedSetting(index: idx, in: transactionCategorySettings)
+        return TransactionCategoryMeta(
+            name: setting?.name ?? category.displayName,
+            icon: setting?.icon ?? category.icon,
+            color: setting?.color ?? defaultColor(for: category),
+            isEnabled: setting?.isEnabled ?? true
+        )
+    }
+
+    var enabledAccountTypes: [AccountType] {
+        AccountType.allCases.enumerated().compactMap { (idx, t) in
+            let enabled = alignedSetting(index: idx, in: accountTypeSettings)?.isEnabled ?? true
+            return enabled ? t : nil
+        }
+    }
+
+    var enabledTaskCategories: [TaskCategory] {
+        TaskCategory.allCases.enumerated().compactMap { (idx, c) in
+            let enabled = alignedSetting(index: idx, in: taskCategorySettings)?.isEnabled ?? true
+            return enabled ? c : nil
+        }
+    }
+
+    func enabledTransactionCategories(for type: TransactionType) -> [TransactionCategory] {
+        let base: [TransactionCategory]
+        switch type {
+        case .income: base = [.salary, .bonus, .allowance, .gift, .reward]
+        case .expense: base = [.food, .clothing, .entertainment, .education, .transportation, .shopping, .penalty]
+        case .transfer: base = [.transfer, .investment, .saving]
+        }
+        return base.filter { transactionCategoryMeta(for: $0).isEnabled }
+    }
+
+    private func defaultColor(for category: TransactionCategory) -> String {
+        switch category {
+        case .salary, .bonus, .allowance, .gift, .reward:
+            return "green"
+        case .food, .clothing, .entertainment, .education, .transportation, .shopping, .penalty:
+            return "red"
+        case .transfer, .investment, .saving:
+            return "blue"
+        }
+    }
+
+    // MARK: - 可编辑设置 CRUD
+    func addAccountType(name: String, icon: String, color: String) {
+        accountTypeSettings.append(EditableAccountType(name: name, icon: icon, color: color, isEnabled: true))
+        saveEditableSettings()
+    }
+    func updateAccountType(_ item: EditableAccountType) {
+        if let idx = accountTypeSettings.firstIndex(where: { $0.id == item.id }) { accountTypeSettings[idx] = item; saveEditableSettings() }
+    }
+    func deleteAccountTypes(at offsets: IndexSet) { accountTypeSettings.remove(atOffsets: offsets); saveEditableSettings() }
+
+    func addTaskCategory(name: String, icon: String, color: String) {
+        taskCategorySettings.append(EditableTaskCategory(name: name, icon: icon, color: color, isEnabled: true))
+        saveEditableSettings()
+    }
+    func updateTaskCategory(_ item: EditableTaskCategory) {
+        if let idx = taskCategorySettings.firstIndex(where: { $0.id == item.id }) { taskCategorySettings[idx] = item; saveEditableSettings() }
+    }
+    func deleteTaskCategories(at offsets: IndexSet) { taskCategorySettings.remove(atOffsets: offsets); saveEditableSettings() }
+
+    func addTransactionCategory(name: String, icon: String, color: String) {
+        transactionCategorySettings.append(EditableTransactionCategory(name: name, icon: icon, color: color, isEnabled: true))
+        saveEditableSettings()
+    }
+    func updateTransactionCategory(_ item: EditableTransactionCategory) {
+        if let idx = transactionCategorySettings.firstIndex(where: { $0.id == item.id }) { transactionCategorySettings[idx] = item; saveEditableSettings() }
+    }
+    func deleteTransactionCategories(at offsets: IndexSet) { transactionCategorySettings.remove(atOffsets: offsets); saveEditableSettings() }
+
+    // MARK: - 云同步
+    private func buildSnapshot() -> FamilyBankSnapshot {
+        FamilyBankSnapshot(members: familyMembers, templates: taskTemplates, updatedAt: Date())
+    }
+    
+    private func saveToCloud() {
+        let snapshot = buildSnapshot()
+        cloud.saveSnapshot(snapshot) { _ in
+            self.userDefaults.set(Date().timeIntervalSince1970, forKey: "LastLocalUpdate")
+        }
+    }
+    
+    private func syncFromCloudIfNewer() {
+        cloud.fetchSnapshot { [weak self] result in
+            guard let self = self else { return }
+            switch result {
+            case .failure:
+                break
+            case .success(let snap):
+                guard let snap = snap else { return }
+                // 本地更新时间
+                let localUpdatedAt = Date(timeIntervalSince1970: self.userDefaults.double(forKey: "LastLocalUpdate"))
+                if snap.updatedAt > localUpdatedAt {
+                    DispatchQueue.main.async {
+                        self.familyMembers = snap.members
+                        self.taskTemplates = snap.templates
+                        if self.currentMember == nil { self.currentMember = self.familyMembers.first }
+                        self.userDefaults.set(Date().timeIntervalSince1970, forKey: "LastLocalUpdate")
+                    }
+                }
+            }
         }
     }
     
@@ -78,6 +267,54 @@ class FamilyBankManager: ObservableObject {
         familyMembers = [parentWithAccounts, child1WithAccounts, child2WithAccounts]
         currentMember = parentWithAccounts
         saveData()
+    }
+
+    // MARK: - 恢复出厂设置（清空数据）
+    func resetAllDataToEmpty() {
+        userDefaults.removeObject(forKey: familyMembersKey)
+        userDefaults.removeObject(forKey: taskTemplatesKey)
+        familyMembers = []
+        taskTemplates = []
+        currentMember = nil
+        saveData()
+    }
+
+    // MARK: - 载入示例数据（可选）
+    func loadSampleData() {
+        setupDefaultFamily()
+        setupDefaultTaskTemplates()
+    }
+
+    // MARK: - 手动控制（供设置页调用）
+    func performManualCloudUpload(_ done: @escaping (Bool) -> Void) {
+        let snapshot = FamilyBankSnapshot(members: familyMembers, templates: taskTemplates, updatedAt: Date())
+        cloud.saveSnapshot(snapshot) { result in
+            switch result {
+            case .success:
+                self.userDefaults.set(Date().timeIntervalSince1970, forKey: "LastLocalUpdate")
+                done(true)
+            case .failure:
+                done(false)
+            }
+        }
+    }
+    
+    func performManualCloudDownload(_ done: @escaping (Bool) -> Void) {
+        cloud.fetchSnapshot { result in
+            switch result {
+            case .failure:
+                done(false)
+            case .success(let snap):
+                guard let snap = snap else { done(true); return }
+                DispatchQueue.main.async {
+                    self.familyMembers = snap.members
+                    self.taskTemplates = snap.templates
+                    if self.currentMember == nil { self.currentMember = self.familyMembers.first }
+                    self.userDefaults.set(Date().timeIntervalSince1970, forKey: "LastLocalUpdate")
+                    done(true)
+                }
+            }
+        }
     }
     
     // MARK: - 成员管理
@@ -122,6 +359,15 @@ class FamilyBankManager: ObservableObject {
     
     func deleteAccount(from member: FamilyMember, account: Account) {
         if let memberIndex = familyMembers.firstIndex(where: { $0.id == member.id }) {
+            familyMembers[memberIndex].accounts.removeAll { $0.id == account.id }
+            updateMember(familyMembers[memberIndex])
+        }
+    }
+    
+    // 删除账户及其交易记录
+    func deleteAccountAndTransactions(from member: FamilyMember, account: Account) {
+        if let memberIndex = familyMembers.firstIndex(where: { $0.id == member.id }) {
+            // 直接移除该账户（交易记录一并随账户移除）
             familyMembers[memberIndex].accounts.removeAll { $0.id == account.id }
             updateMember(familyMembers[memberIndex])
         }
@@ -205,19 +451,34 @@ class FamilyBankManager: ObservableObject {
         updatedTask.status = .completed
         updatedTask.completedDate = Date()
         
-        // 处理奖励
-        if let memberIndex = familyMembers.firstIndex(where: { $0.id == member.id }),
-           let spendingAccount = familyMembers[memberIndex].accounts.first(where: { $0.type == .spending || $0.type == .salary }) {
-            
-            let rewardTransaction = Transaction(
-                amount: task.reward,
-                type: .income,
-                category: .reward,
-                description: "完成任务奖励：\(task.title)",
-                memberId: member.id
-            )
-            
-            addTransaction(to: spendingAccount, transaction: rewardTransaction, for: member)
+        // 处理奖励（优先消费账户，其次工资账户，其次任意账户；若无账户则为成员创建一个“零花钱”工资账户）
+        if let memberIndex = familyMembers.firstIndex(where: { $0.id == member.id }) {
+            var targetAccount: Account?
+            let accounts = familyMembers[memberIndex].accounts
+            targetAccount = accounts.first(where: { $0.type == .spending })
+                ?? accounts.first(where: { $0.type == .salary })
+                ?? accounts.first
+
+            // 若该成员没有任何账户，则创建一个默认“零花钱（工资账户）”
+            if targetAccount == nil {
+                var updatedMember = familyMembers[memberIndex]
+                let defaultAccount = Account(name: "零花钱", type: .salary, initialBalance: 0)
+                updatedMember.accounts.append(defaultAccount)
+                familyMembers[memberIndex] = updatedMember
+                updateMember(updatedMember)
+                targetAccount = defaultAccount
+            }
+
+            if let targetAccount = targetAccount {
+                let rewardTransaction = Transaction(
+                    amount: task.reward,
+                    type: .income,
+                    category: .reward,
+                    description: "完成任务奖励：\(task.title)",
+                    memberId: member.id
+                )
+                addTransaction(to: targetAccount, transaction: rewardTransaction, for: member)
+            }
         }
         
         updateTask(updatedTask, for: member)
@@ -341,5 +602,45 @@ class FamilyBankManager: ObservableObject {
     
     func getTaskTemplatesByCategory(_ category: TaskCategory) -> [TaskTemplate] {
         return taskTemplates.filter { $0.category == category && $0.isActive }
+    }
+
+    // MARK: - 任务广场（基于模板的发布/完成）
+    func publishTemplate(_ template: TaskTemplate, isRecurring: Bool) {
+        if let idx = taskTemplates.firstIndex(where: { $0.id == template.id }) {
+            taskTemplates[idx].isPublished = true
+            taskTemplates[idx].isRecurring = isRecurring
+            saveData()
+        }
+    }
+    
+    func unpublishTemplate(_ template: TaskTemplate) {
+        if let idx = taskTemplates.firstIndex(where: { $0.id == template.id }) {
+            taskTemplates[idx].isPublished = false
+            saveData()
+        }
+    }
+    
+    func getTaskPlazaTemplates() -> [TaskTemplate] {
+        taskTemplates.filter { $0.isActive && $0.isPublished }
+    }
+    
+    // 在任务广场完成一个模板任务，需指定完成人员
+    func completeTemplateTask(_ template: TaskTemplate, by member: FamilyMember) {
+        // 从模板生成一次任务记录到该成员
+        let task = Task(
+            title: template.title,
+            description: template.description,
+            type: template.type,
+            assignedTo: member.id,
+            reward: template.reward,
+            penalty: template.penalty,
+            dueDate: nil
+        )
+        addTask(task, to: member)
+        completeTask(task, for: member)
+        // 如果是一次性任务，完成后下架
+        if !template.isRecurring {
+            unpublishTemplate(template)
+        }
     }
 } 
