@@ -1,116 +1,116 @@
 {
   "images" : [
     {
-      "filename" : "AppIcon_40x40.png",
+      "filename" : "AppIcon-20x20@2x.png",
       "idiom" : "iphone",
       "scale" : "2x",
-      "size" : "20.0x20.0"
+      "size" : "20x20"
     },
     {
-      "filename" : "AppIcon_60x60.png",
-      "idiom" : "iphone",
-      "scale" : "3x",
-      "size" : "20.0x20.0"
-    },
-    {
-      "filename" : "AppIcon_58x58.png",
-      "idiom" : "iphone",
-      "scale" : "2x",
-      "size" : "29.0x29.0"
-    },
-    {
-      "filename" : "AppIcon_87x87.png",
+      "filename" : "AppIcon-20x20@3x.png",
       "idiom" : "iphone",
       "scale" : "3x",
-      "size" : "29.0x29.0"
+      "size" : "20x20"
     },
     {
-      "filename" : "AppIcon_80x80.png",
+      "filename" : "AppIcon-29x29@2x.png",
       "idiom" : "iphone",
       "scale" : "2x",
-      "size" : "40.0x40.0"
+      "size" : "29x29"
     },
     {
-      "filename" : "AppIcon_120x120.png",
-      "idiom" : "iphone",
-      "scale" : "3x",
-      "size" : "40.0x40.0"
-    },
-    {
-      "filename" : "AppIcon_120x120.png",
-      "idiom" : "iphone",
-      "scale" : "2x",
-      "size" : "60.0x60.0"
-    },
-    {
-      "filename" : "AppIcon_180x180.png",
+      "filename" : "AppIcon-29x29@3x.png",
       "idiom" : "iphone",
       "scale" : "3x",
-      "size" : "60.0x60.0"
+      "size" : "29x29"
     },
     {
-      "filename" : "AppIcon_20x20.png",
+      "filename" : "AppIcon-40x40@2x.png",
+      "idiom" : "iphone",
+      "scale" : "2x",
+      "size" : "40x40"
+    },
+    {
+      "filename" : "AppIcon-40x40@3x.png",
+      "idiom" : "iphone",
+      "scale" : "3x",
+      "size" : "40x40"
+    },
+    {
+      "filename" : "AppIcon-60x60@2x.png",
+      "idiom" : "iphone",
+      "scale" : "2x",
+      "size" : "60x60"
+    },
+    {
+      "filename" : "AppIcon-60x60@3x.png",
+      "idiom" : "iphone",
+      "scale" : "3x",
+      "size" : "60x60"
+    },
+    {
+      "filename" : "AppIcon-20x20@1x.png",
       "idiom" : "ipad",
       "scale" : "1x",
-      "size" : "20.0x20.0"
+      "size" : "20x20"
     },
     {
-      "filename" : "AppIcon_40x40.png",
+      "filename" : "AppIcon-20x20@2x.png",
       "idiom" : "ipad",
       "scale" : "2x",
-      "size" : "20.0x20.0"
+      "size" : "20x20"
     },
     {
-      "filename" : "AppIcon_29x29.png",
+      "filename" : "AppIcon-29x29@1x.png",
       "idiom" : "ipad",
       "scale" : "1x",
-      "size" : "29.0x29.0"
+      "size" : "29x29"
     },
     {
-      "filename" : "AppIcon_58x58.png",
+      "filename" : "AppIcon-29x29@2x.png",
       "idiom" : "ipad",
       "scale" : "2x",
-      "size" : "29.0x29.0"
+      "size" : "29x29"
     },
     {
-      "filename" : "AppIcon_40x40.png",
+      "filename" : "AppIcon-40x40@1x.png",
       "idiom" : "ipad",
       "scale" : "1x",
-      "size" : "40.0x40.0"
+      "size" : "40x40"
     },
     {
-      "filename" : "AppIcon_80x80.png",
+      "filename" : "AppIcon-40x40@2x.png",
       "idiom" : "ipad",
       "scale" : "2x",
-      "size" : "40.0x40.0"
+      "size" : "40x40"
     },
     {
-      "filename" : "AppIcon_76x76.png",
+      "filename" : "AppIcon-76x76@1x.png",
       "idiom" : "ipad",
       "scale" : "1x",
-      "size" : "76.0x76.0"
+      "size" : "76x76"
     },
     {
-      "filename" : "AppIcon_152x152.png",
+      "filename" : "AppIcon-76x76@2x.png",
       "idiom" : "ipad",
       "scale" : "2x",
-      "size" : "76.0x76.0"
+      "size" : "76x76"
     },
     {
-      "filename" : "AppIcon_167x167.png",
+      "filename" : "AppIcon-83.5x83.5@2x.png",
       "idiom" : "ipad",
       "scale" : "2x",
       "size" : "83.5x83.5"
     },
     {
-      "filename" : "AppIcon_1024x1024.png",
+      "filename" : "AppIcon-1024.png",
       "idiom" : "ios-marketing",
       "scale" : "1x",
-      "size" : "1024.0x1024.0"
+      "size" : "1024x1024"
     }
   ],
   "info" : {
-    "author" : "xcode",
-    "version" : "1"
+    "author" : "generator",
+    "version" : 1
   }
 }
